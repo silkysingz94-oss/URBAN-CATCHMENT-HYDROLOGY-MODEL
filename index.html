@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SILKYSINGZ | Gambia Urban Catchment Hydrology Model 1.0</title>
+<title>SILKYSINGZ | Gambia Urban Catchment Hydrology Model 1.1</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -110,12 +110,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <body>
 <div class="app">
-
 <header>
  <div class="brand">
   <div class="flag"></div>
   <div>
-   <h1>SILKYSINGZ | GAMBIA URBAN CATCHMENT HYDROLOGY MODEL 1.0</h1>
+   <h1>SILKYSINGZ | GAMBIA URBAN CATCHMENT HYDROLOGY MODEL 1.1</h1>
    <p>Catchment delineation • Rainfall-runoff screening • Drainage intelligence</p>
   </div>
  </div>
@@ -127,22 +126,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <div class="workspace">
 
-<!-- LEFT: CONTROLS -->
 <aside class="panel">
  <div class="panel-title">01 | Controls & Data</div>
 
  <div class="section">
   <h3>Administrative selection – Census EAs</h3>
-
   <label>Local Government Area</label>
   <select id="lga"><option value="">All LGAs</option></select>
-
   <label>District</label>
   <select id="district"><option value="">All districts</option></select>
-
   <label>Ward</label>
   <select id="ward"><option value="">All wards</option></select>
-
   <label>Enumeration Area</label>
   <select id="ea"><option value="">All EAs</option></select>
 
@@ -153,7 +147,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
   <label>Upload alternative EA GeoJSON</label>
   <input type="file" id="eaFile" accept=".json,.geojson">
-  <div class="note">Automatic EA source: this repository's Census_EAs_Geo.json.</div>
+  <div class="note">Automatic source: Census_EAs_Geo.json in the URBAN-CATCHMENT-HYDROLOGY-MODEL repository.</div>
  </div>
 
  <div class="section">
@@ -167,14 +161,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <button class="secondary" id="setOutlet">SET COORDINATES</button>
   </div>
 
-  <label>DEM analysis grid radius</label>
+  <label>DEM analysis grid extent</label>
   <select id="gridRadius">
-   <option value="100">100 cells – faster</option>
-   <option value="150" selected>150 cells – standard</option>
-   <option value="200">200 cells – slower</option>
+   <option value="100">100 cells – local screening</option>
+   <option value="150">150 cells – standard</option>
+   <option value="200" selected>200 cells – extended</option>
+   <option value="300">300 cells – large area</option>
+   <option value="400">400 cells – very large area</option>
   </select>
 
-  <div class="note">The analysis grid is centred on the selected outlet. The grid limits the catchment extent. Large catchments may be truncated.</div>
+  <div class="note">
+   Grid extent is measured from the outlet in DEM pixels. At zoom 13, cell size is approximately 17–19 m around The Gambia. The full grid width is approximately twice the selected radius. Larger grids require more memory and processing time. Catchments reaching the grid edge may be truncated.
+  </div>
+
   <div class="btnrow">
    <button class="primary" id="delineate">DELINEATE CATCHMENT</button>
    <button class="danger" id="clearCatchment">CLEAR RESULT</button>
@@ -183,10 +182,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
  <div class="section">
   <h3>Rainfall and design storm</h3>
-
   <label>Rainfall depth (mm)</label>
   <input id="rainfall" type="number" min="0" step=".1" value="75">
-
   <div class="fieldgrid">
    <div>
     <label>Duration</label>
@@ -207,18 +204,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </select>
    </div>
   </div>
-
   <label>Rational runoff coefficient</label>
   <input id="runoffC" type="number" min="0" max="1" step=".01" value=".55">
-
   <label>SCS Curve Number</label>
   <input id="curveNumber" type="number" min="1" max="100" value="75">
-
   <label>Rainfall intensity (mm/hr)</label>
   <input id="intensity" type="number" min="0" step=".1" value="50">
-
-  <div class="note">Default inputs are illustrative only. The selected return period does not automatically generate an IDF rainfall depth or intensity. Use verified local rainfall and soil parameters.</div>
-
+  <div class="note">Default inputs are illustrative only. Return period does not automatically generate IDF rainfall. Replace defaults with verified local rainfall, soil and land-cover parameters.</div>
   <div class="btnrow">
    <button class="primary" id="calculateRunoff">CALCULATE RUNOFF</button>
   </div>
@@ -226,16 +218,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
  <div class="section">
   <h3>GIS data overlays</h3>
-
   <label>Observed flood footprint GeoJSON</label>
   <input type="file" id="floodFile" accept=".json,.geojson">
-
   <label>Drainage / stream network GeoJSON</label>
   <input type="file" id="drainFile" accept=".json,.geojson">
-
   <label>Buildings / infrastructure GeoJSON</label>
   <input type="file" id="buildingFile" accept=".json,.geojson">
-
   <div class="btnrow">
    <button class="secondary" id="loadOSM">LOAD OSM DRAINAGE</button>
    <button class="secondary" id="exportCatchment">EXPORT CATCHMENT</button>
@@ -249,10 +237,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
  </div>
 </aside>
 
-<!-- CENTRE: MAP -->
 <main class="panel map-panel">
  <div id="map"></div>
-
  <div class="map-toolbar">
   <button id="baseStreet" class="active">STREET</button>
   <button id="baseSat">SATELLITE</button>
@@ -260,9 +246,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <button id="toggleCatchment">CATCHMENT</button>
   <button id="toggleDrainage">DRAINAGE</button>
  </div>
-
  <div class="map-hint" id="mapHint">Select an outlet on the map or enter coordinates.</div>
-
  <div class="legend">
   <div><span class="swatch" style="background:#2563eb"></span>Selected EA</div>
   <div><span class="swatch" style="background:#16a34a"></span>Catchment cells</div>
@@ -271,10 +255,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
  </div>
 </main>
 
-<!-- RIGHT: ANALYTICS -->
 <aside class="panel">
  <div class="panel-title">02 | Hydrological Analytics</div>
-
  <div class="section">
   <h3>Catchment characteristics</h3>
   <div class="kpis">
@@ -285,6 +267,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <div class="kpi"><div class="value" id="kElev">—</div><div class="label">ELEVATION RANGE (m)</div></div>
    <div class="kpi"><div class="value" id="kOutlet">—</div><div class="label">OUTLET ELEVATION (m)</div></div>
   </div>
+  <div class="note" id="edgeWarning">Grid boundary diagnostics will appear after delineation.</div>
  </div>
 
  <div class="section">
@@ -295,11 +278,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
    <div class="kpi"><div class="value" id="kExcess">—</div><div class="label">SCS RUNOFF DEPTH (mm)</div></div>
    <div class="kpi"><div class="value" id="kStorage">—</div><div class="label">SCS RETENTION PARAMETER (mm)</div></div>
   </div>
-  <div class="note">Rational method: Q = 0.00278 × C × I × A. SCS-CN is an event runoff estimate. These are not calibrated flood predictions.</div>
+  <div class="note">Rational method: Q = 0.00278 × C × I × A. SCS-CN estimates event runoff depth and volume. These are not calibrated flood predictions.</div>
  </div>
 
  <div class="section">
-  <h3>Elevation profile – sampled catchment cells</h3>
+  <h3>Elevation distribution – sampled catchment cells</h3>
   <div class="chartbox"><canvas id="elevationChart"></canvas></div>
  </div>
 
@@ -320,26 +303,21 @@ button:disabled{opacity:.45;cursor:not-allowed}
  <div class="section">
   <h3>Scientific limitations</h3>
   <div class="note">
-   Preliminary DEM-based terrain screening only. The application does not calculate 2D flood depth, velocity, channel hydraulics, culvert capacity, tidal boundary conditions or validated flood arrival times. Flat terrain, sinks and artificial drainage infrastructure may not be represented correctly. DEM surface elevations may include buildings and vegetation.
+   Preliminary DEM-based terrain screening only. The model does not calculate 2D flood depth, velocity, channel hydraulics, culvert capacity, tidal boundary conditions or validated flood arrival times. Flat terrain, sinks and artificial drainage infrastructure may not be represented correctly. DEM surface elevations may include buildings and vegetation.
   </div>
  </div>
 
  <div class="footer">
   Produced by Ansu Singhateh<br>
-  GIS Analyst | GIS-Cartography Unit | Gambia Bureau of Statistics<br>
-  SILKYSINGZ • Research and educational use
+  GIS Analyst | GIS / Cartography Unit | Gambia Bureau of Statistics<br>
+  SILKYSINGZ GEOAI • Research and educational use
  </div>
 </aside>
-
 </div>
 </div>
 
 <script>
 "use strict";
-
-/* ============================================================
-   PROJECT DATA
-   ============================================================ */
 
 const EA_URLS=[
  "https://raw.githubusercontent.com/silkysingz94-oss/URBAN-CATCHMENT-HYDROLOGY-MODEL/main/Census_EAs_Geo.json",
@@ -347,36 +325,23 @@ const EA_URLS=[
 ];
 
 const DEM_ZOOM=13;
+const EARTH_RADIUS=6378137;
 const $=id=>document.getElementById(id);
 
-let eaData=null;
-let selectedEALayer=null;
-let catchmentLayer=null;
-let outletMarker=null;
-let drainageLayer=null;
-let floodLayer=null;
-let buildingLayer=null;
-let catchmentGeoJSON=null;
-let lastModel=null;
-let mapPicking=false;
-let elevationChart=null;
-let rainChart=null;
+let eaData=null,selectedEALayer=null,catchmentLayer=null;
+let outletMarker=null,drainageLayer=null,floodLayer=null,buildingLayer=null;
+let catchmentGeoJSON=null,lastModel=null,mapPicking=false;
+let elevationChart=null,rainChart=null;
 let tileCache=new Map();
 
 const map=L.map("map",{preferCanvas:true}).setView([13.45,-16.58],9);
 
-const street=L.tileLayer(
- "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
- {maxZoom:19,attribution:"© OpenStreetMap contributors"}
-);
-const satellite=L.tileLayer(
- "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
- {maxZoom:19,attribution:"Esri World Imagery"}
-);
-const terrain=L.tileLayer(
- "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
- {maxZoom:17,attribution:"© OpenTopoMap"}
-);
+const street=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+ {maxZoom:19,attribution:"© OpenStreetMap contributors"});
+const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+ {maxZoom:19,attribution:"Esri World Imagery"});
+const terrain=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+ {maxZoom:17,attribution:"© OpenTopoMap"});
 street.addTo(map);
 
 function log(message){
@@ -389,9 +354,7 @@ function status(message,ok=false){
  $("statusDot").style.background=ok?"#16a34a":"#d97706";
 }
 function fmt(value,d=2){
- return Number.isFinite(value)
-  ?value.toLocaleString(undefined,{maximumFractionDigits:d})
-  :"—";
+ return Number.isFinite(value)?value.toLocaleString(undefined,{maximumFractionDigits:d}):"—";
 }
 function setKpi(id,value){$(id).textContent=value;}
 
@@ -405,39 +368,26 @@ $("baseStreet").onclick=()=>setBase(street,"baseStreet");
 $("baseSat").onclick=()=>setBase(satellite,"baseSat");
 $("baseTerrain").onclick=()=>setBase(terrain,"baseTerrain");
 
-/* ============================================================
-   OUTLET SELECTION
-   ============================================================ */
-
-function outlet(){
- return {lat:Number($("lat").value),lon:Number($("lon").value)};
-}
+function outlet(){return {lat:Number($("lat").value),lon:Number($("lon").value)};}
 function setOutlet(lat,lon){
  $("lat").value=lat.toFixed(6);
  $("lon").value=lon.toFixed(6);
-
  if(outletMarker)map.removeLayer(outletMarker);
-
- outletMarker=L.marker([lat,lon],{title:"Hydrological outlet"})
-  .addTo(map).bindPopup("Selected hydrological outlet");
-
+ outletMarker=L.marker([lat,lon],{title:"Hydrological outlet"}).addTo(map)
+  .bindPopup("Selected hydrological outlet");
  map.setView([lat,lon],14);
 }
 $("setOutlet").onclick=()=>{
  const p=outlet();
- if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||
-    Math.abs(p.lat)>90||Math.abs(p.lon)>180){
-  alert("Enter valid latitude and longitude.");
-  return;
+ if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180){
+  alert("Enter valid latitude and longitude.");return;
  }
  setOutlet(p.lat,p.lon);
 };
 $("pickOutlet").onclick=()=>{
  mapPicking=!mapPicking;
  $("pickOutlet").textContent=mapPicking?"CLICK MAP NOW":"CLICK MAP TO SELECT";
- $("mapHint").textContent=mapPicking
-  ?"Click the map to define the outlet."
-  :"Select an outlet using the map or coordinates.";
+ $("mapHint").textContent=mapPicking?"Click the map to define the outlet.":"Select an outlet using the map or coordinates.";
 };
 map.on("click",e=>{
  if(!mapPicking)return;
@@ -447,18 +397,12 @@ map.on("click",e=>{
  $("mapHint").textContent="Outlet selected. Run catchment delineation.";
 });
 
-/* ============================================================
-   CENSUS EA GEOJSON AND ADMINISTRATIVE SELECTORS
-   ============================================================ */
-
+/* Administrative selectors */
 function propValue(props,names){
  const keys=Object.keys(props||{});
  for(const name of names){
   const key=keys.find(k=>k.toLowerCase()===name.toLowerCase());
-  if(key!==undefined&&props[key]!==null&&props[key]!==undefined&&
-     String(props[key]).trim()!==""){
-   return String(props[key]).trim();
-  }
+  if(key!==undefined&&props[key]!=null&&String(props[key]).trim()!=="")return String(props[key]).trim();
  }
  return "";
 }
@@ -472,96 +416,70 @@ function adminProps(feature){
  };
 }
 function uniqueSorted(values){
- return [...new Set(values.filter(Boolean))]
-  .sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ return [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
 }
 function fillSelect(id,values,placeholder,selected=""){
  const el=$(id);
  el.innerHTML="";
  const first=document.createElement("option");
- first.value="";
- first.textContent=placeholder;
- el.appendChild(first);
-
+ first.value="";first.textContent=placeholder;el.appendChild(first);
  values.forEach(value=>{
   const option=document.createElement("option");
-  option.value=value;
-  option.textContent=value;
-  el.appendChild(option);
+  option.value=value;option.textContent=value;el.appendChild(option);
  });
- if(values.includes(selected))el.value=selected;
+ el.value=values.includes(selected)?selected:"";
 }
 function currentFiltered(){
  if(!eaData)return [];
- const lga=$("lga").value;
- const district=$("district").value;
- const ward=$("ward").value;
- const ea=$("ea").value;
-
+ const lga=$("lga").value,district=$("district").value;
+ const ward=$("ward").value,ea=$("ea").value;
  return eaData.features.filter(feature=>{
   const a=adminProps(feature);
-  return (!lga||a.lga===lga)&&
-         (!district||a.district===district)&&
-         (!ward||a.ward===ward)&&
-         (!ea||a.ea===ea);
+  return (!lga||a.lga===lga)&&(!district||a.district===district)&&
+   (!ward||a.ward===ward)&&(!ea||a.ea===ea);
  });
 }
 function refreshSelectors(changed=""){
  if(!eaData)return;
 
  if(changed==="lga"){
-  $("district").value="";
-  $("ward").value="";
-  $("ea").value="";
+  $("district").value="";$("ward").value="";$("ea").value="";
  }
  if(changed==="district"){
-  $("ward").value="";
-  $("ea").value="";
+  $("ward").value="";$("ea").value="";
  }
  if(changed==="ward")$("ea").value="";
 
- const oldLGA=$("lga").value;
- const oldDistrict=$("district").value;
- const oldWard=$("ward").value;
- const oldEA=$("ea").value;
-
  const all=eaData.features;
- fillSelect("lga",uniqueSorted(all.map(f=>adminProps(f).lga)),"All LGAs",oldLGA);
+ const lga=$("lga").value;
+ fillSelect("lga",uniqueSorted(all.map(f=>adminProps(f).lga)),"All LGAs",lga);
 
  const byLGA=all.filter(f=>!$("lga").value||adminProps(f).lga===$("lga").value);
- fillSelect("district",uniqueSorted(byLGA.map(f=>adminProps(f).district)),"All districts",oldDistrict);
+ const district=$("district").value;
+ fillSelect("district",uniqueSorted(byLGA.map(f=>adminProps(f).district)),"All districts",district);
 
  const byDistrict=byLGA.filter(f=>!$("district").value||adminProps(f).district===$("district").value);
- fillSelect("ward",uniqueSorted(byDistrict.map(f=>adminProps(f).ward)),"All wards",oldWard);
+ const ward=$("ward").value;
+ fillSelect("ward",uniqueSorted(byDistrict.map(f=>adminProps(f).ward)),"All wards",ward);
 
  const byWard=byDistrict.filter(f=>!$("ward").value||adminProps(f).ward===$("ward").value);
- fillSelect("ea",uniqueSorted(byWard.map(f=>adminProps(f).ea)),"All EAs",oldEA);
-
+ const ea=$("ea").value;
+ fillSelect("ea",uniqueSorted(byWard.map(f=>adminProps(f).ea)),"All EAs",ea);
  drawEASelection();
 }
 function drawEASelection(){
  if(selectedEALayer)map.removeLayer(selectedEALayer);
+ selectedEALayer=null;
  if(!eaData)return;
-
  const features=currentFiltered();
  if(!features.length)return;
-
- selectedEALayer=L.geoJSON({
-  type:"FeatureCollection",features
- },{
-  style:{
-   color:"#2563eb",weight:1.2,
-   fillColor:"#3b82f6",fillOpacity:.10
-  },
+ selectedEALayer=L.geoJSON({type:"FeatureCollection",features},{
+  style:{color:"#2563eb",weight:1.2,fillColor:"#3b82f6",fillOpacity:.10},
   onEachFeature:(feature,layer)=>{
    const a=adminProps(feature);
-   layer.bindPopup(
-    "<b>Enumeration Area</b><br>"+
-    "LGA: "+(a.lga||"Not available")+"<br>"+
-    "District: "+(a.district||"Not available")+"<br>"+
-    "Ward: "+(a.ward||"Not available")+"<br>"+
-    "EA: "+(a.ea||"Not available")
-   );
+   layer.bindPopup("<b>Enumeration Area</b><br>LGA: "+(a.lga||"Not available")+
+    "<br>District: "+(a.district||"Not available")+
+    "<br>Ward: "+(a.ward||"Not available")+"<br>EA: "+(a.ea||"Not available"));
   }
  }).addTo(map);
 }
@@ -569,71 +487,47 @@ async function loadEAFromURL(url){
  const response=await fetch(url);
  if(!response.ok)throw new Error("HTTP "+response.status);
  const data=await response.json();
- if(!data.features||!Array.isArray(data.features)){
-  throw new Error("GeoJSON FeatureCollection not found.");
- }
- eaData=data;
- refreshSelectors();
+ if(!data.features||!Array.isArray(data.features))throw new Error("GeoJSON FeatureCollection not found.");
+ eaData=data;refreshSelectors();
  log("EA GeoJSON loaded: "+data.features.length.toLocaleString()+" features.");
  status("EA geography loaded",true);
 }
 async function initialiseEA(){
  for(const url of EA_URLS){
-  try{
-   await loadEAFromURL(url);
-   return;
-  }catch(error){
-   log("EA source failed: "+error.message);
-  }
+  try{await loadEAFromURL(url);return;}
+  catch(error){log("EA source failed: "+error.message);}
  }
  status("EA data unavailable");
  log("Upload Census_EAs_Geo.json manually if automatic loading fails.");
 }
-["lga","district","ward","ea"].forEach(id=>{
- $(id).addEventListener("change",()=>refreshSelectors(id));
-});
+["lga","district","ward","ea"].forEach(id=>$(id).addEventListener("change",()=>refreshSelectors(id)));
 $("clearAdmin").onclick=()=>{
  ["lga","district","ward","ea"].forEach(id=>$(id).value="");
  refreshSelectors();
 };
 $("zoomEA").onclick=()=>{
  const features=currentFiltered();
- if(!features.length){
-  alert("No EA features match this selection.");
-  return;
- }
- const layer=L.geoJSON({type:"FeatureCollection",features});
- map.fitBounds(layer.getBounds(),{padding:[20,20]});
+ if(!features.length){alert("No EA features match this selection.");return;}
+ map.fitBounds(L.geoJSON({type:"FeatureCollection",features}).getBounds(),{padding:[20,20]});
 };
-$("eaFile").addEventListener("change",async e=>{
- const file=e.target.files[0];
- if(!file)return;
+$("eaFile").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
  try{
   const data=JSON.parse(await file.text());
-  if(!data.features)throw new Error("Invalid GeoJSON FeatureCollection.");
-  eaData=data;
-  refreshSelectors();
-  log("Local EA GeoJSON loaded: "+data.features.length+" features.");
+  if(!data.features||!Array.isArray(data.features))throw new Error("Invalid GeoJSON FeatureCollection.");
+  eaData=data;["lga","district","ward","ea"].forEach(id=>$(id).value="");
+  refreshSelectors();log("Local EA GeoJSON loaded: "+data.features.length+" features.");
   status("Local EA file loaded",true);
- }catch(error){
-  alert("EA file error: "+error.message);
- }
-});
+ }catch(error){alert("EA file error: "+error.message);}
+};
 
-/* ============================================================
-   DEM TERRARIUM SAMPLING
-   ============================================================ */
-
-function lonToPixel(lon,z){
- return (lon+180)/360*Math.pow(2,z)*256;
-}
+/* DEM tile functions */
+function lonToPixel(lon,z){return (lon+180)/360*Math.pow(2,z)*256;}
 function latToPixel(lat,z){
  const r=lat*Math.PI/180;
  return (1-Math.asinh(Math.tan(r))/Math.PI)/2*Math.pow(2,z)*256;
 }
-function pixelToLon(x,z){
- return x/(256*Math.pow(2,z))*360-180;
-}
+function pixelToLon(x,z){return x/(256*Math.pow(2,z))*360-180;}
 function pixelToLat(y,z){
  const n=Math.PI-2*Math.PI*y/(256*Math.pow(2,z));
  return 180/Math.PI*Math.atan(Math.sinh(n));
@@ -646,228 +540,127 @@ function tileURL(x,y,z){
 async function getTile(tx,ty,z){
  const key=`${z}/${tx}/${ty}`;
  if(tileCache.has(key))return tileCache.get(key);
-
  const promise=(async()=>{
-  const image=new Image();
-  image.crossOrigin="anonymous";
-  image.src=tileURL(tx,ty,z);
-
+  const image=new Image();image.crossOrigin="anonymous";image.src=tileURL(tx,ty,z);
   await new Promise((resolve,reject)=>{
-   image.onload=resolve;
-   image.onerror=()=>reject(new Error("DEM tile failed: "+key));
+   image.onload=resolve;image.onerror=()=>reject(new Error("DEM tile failed: "+key));
   });
-
-  const canvas=document.createElement("canvas");
-  canvas.width=256;
-  canvas.height=256;
+  const canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;
   const ctx=canvas.getContext("2d",{willReadFrequently:true});
   ctx.drawImage(image,0,0);
   return ctx.getImageData(0,0,256,256).data;
  })();
-
  tileCache.set(key,promise);
- try{return await promise;}
- catch(error){
-  tileCache.delete(key);
-  throw error;
- }
+ try{return await promise;}catch(error){tileCache.delete(key);throw error;}
 }
-function decodeTerrarium(r,g,b){
- return r*256+g+b/256-32768;
-}
+function decodeTerrarium(r,g,b){return r*256+g+b/256-32768;}
+
 async function sampleDEM(lat,lon,radius){
  const z=DEM_ZOOM;
- const cx=lonToPixel(lon,z);
- const cy=latToPixel(lat,z);
+ const cx=lonToPixel(lon,z),cy=latToPixel(lat,z);
  const size=radius*2+1;
-
- const x0=Math.floor(cx-radius);
- const y0=Math.floor(cy-radius);
- const x1=x0+size-1;
- const y1=y0+size-1;
-
- const tx0=Math.floor(x0/256);
- const tx1=Math.floor(x1/256);
- const ty0=Math.floor(y0/256);
- const ty1=Math.floor(y1/256);
-
- const tiles=new Map();
- const requests=[];
-
+ const x0=Math.floor(cx-radius),y0=Math.floor(cy-radius);
+ const x1=x0+size-1,y1=y0+size-1;
+ const tx0=Math.floor(x0/256),tx1=Math.floor(x1/256);
+ const ty0=Math.floor(y0/256),ty1=Math.floor(y1/256);
+ const tiles=new Map(),requests=[];
  for(let ty=ty0;ty<=ty1;ty++){
   for(let tx=tx0;tx<=tx1;tx++){
-   requests.push((async()=>{
-    const data=await getTile(tx,ty,z);
-    tiles.set(`${tx}/${ty}`,data);
-   })());
+   requests.push((async()=>{tiles.set(`${tx}/${ty}`,await getTile(tx,ty,z));})());
   }
  }
  await Promise.all(requests);
 
- const elevation=new Float32Array(size*size);
- elevation.fill(NaN);
-
+ const elevation=new Float32Array(size*size);elevation.fill(NaN);
  for(let y=0;y<size;y++){
   for(let x=0;x<size;x++){
-   const gx=x0+x;
-   const gy=y0+y;
-   const tx=Math.floor(gx/256);
-   const ty=Math.floor(gy/256);
-   const px=((gx%256)+256)%256;
-   const py=((gy%256)+256)%256;
+   const gx=x0+x,gy=y0+y;
+   const tx=Math.floor(gx/256),ty=Math.floor(gy/256);
+   const px=((gx%256)+256)%256,py=((gy%256)+256)%256;
    const data=tiles.get(`${tx}/${ty}`);
    if(!data)continue;
    const k=(py*256+px)*4;
    elevation[y*size+x]=decodeTerrarium(data[k],data[k+1],data[k+2]);
   }
  }
-
- const cellX=2*Math.PI*6378137*Math.cos(lat*Math.PI/180)/
-  (Math.pow(2,z)*256);
- const cellY=2*Math.PI*6378137/
-  (Math.pow(2,z)*256);
-
- return {
-  elevation,size,x0,y0,z,cellX,cellY,
-  centerX:cx,centerY:cy,centerLat:lat,centerLon:lon
- };
+ const cellX=2*Math.PI*EARTH_RADIUS*Math.cos(lat*Math.PI/180)/(Math.pow(2,z)*256);
+ const cellY=2*Math.PI*EARTH_RADIUS/(Math.pow(2,z)*256);
+ const outletX=Math.round(cx-x0),outletY=Math.round(cy-y0);
+ return {elevation,size,x0,y0,z,cellX,cellY,centerX:cx,centerY:cy,centerLat:lat,centerLon:lon,outletX,outletY};
 }
 
-/* ============================================================
-   D8 FLOW DIRECTION AND UPSTREAM TRACE
-   ============================================================ */
-
-const D8=[
- [-1,-1],[-1,0],[-1,1],
- [0,-1],        [0,1],
- [1,-1],[1,0],[1,1]
-];
+/* D8 flow direction and upstream catchment */
+const D8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 
 function runD8(grid){
- const {elevation,size,cellX,cellY}=grid;
- const n=size*size;
- const downstream=new Int32Array(n);
- downstream.fill(-1);
-
+ const {elevation,size,cellX,cellY}=grid,n=size*size;
+ const downstream=new Int32Array(n);downstream.fill(-1);
  const reverse=Array.from({length:n},()=>[]);
  const valid=new Uint8Array(n);
+ for(let i=0;i<n;i++)if(Number.isFinite(elevation[i]))valid[i]=1;
 
- for(let i=0;i<n;i++){
-  if(Number.isFinite(elevation[i]))valid[i]=1;
- }
-
- // Steepest downslope neighbour.
  for(let y=1;y<size-1;y++){
   for(let x=1;x<size-1;x++){
-   const id=y*size+x;
-   if(!valid[id])continue;
-
-   let bestSlope=0;
-   let best=-1;
-
+   const id=y*size+x;if(!valid[id])continue;
+   let bestSlope=0,best=-1;
    for(const [dy,dx] of D8){
-    const nx=x+dx;
-    const ny=y+dy;
-    const nid=ny*size+nx;
+    const nx=x+dx,ny=y+dy,nid=ny*size+nx;
     if(!valid[nid])continue;
-
     const distance=Math.hypot(dx*cellX,dy*cellY);
     const slope=(elevation[id]-elevation[nid])/distance;
-
-    if(slope>bestSlope){
-     bestSlope=slope;
-     best=nid;
-    }
+    if(slope>bestSlope){bestSlope=slope;best=nid;}
    }
-
    downstream[id]=best;
    if(best>=0)reverse[best].push(id);
   }
  }
-
- const ox=Math.round(grid.centerX-grid.x0);
- const oy=Math.round(grid.centerY-grid.y0);
- const outletX=Math.max(1,Math.min(size-2,ox));
- const outletY=Math.max(1,Math.min(size-2,oy));
+ const outletX=Math.max(1,Math.min(size-2,grid.outletX));
+ const outletY=Math.max(1,Math.min(size-2,grid.outletY));
  const outletId=outletY*size+outletX;
+ if(!valid[outletId])throw new Error("No valid DEM elevation at outlet.");
 
- if(!valid[outletId]){
-  throw new Error("No valid DEM elevation at outlet.");
- }
-
- // Traverse reverse graph to identify upstream cells.
- const selected=new Uint8Array(n);
- const distance=new Float64Array(n);
- const queue=[outletId];
-
- selected[outletId]=1;
+ const selected=new Uint8Array(n),distance=new Float64Array(n);
+ const queue=[outletId];selected[outletId]=1;
  let head=0;
-
  while(head<queue.length){
   const id=queue[head++];
-
   for(const upstream of reverse[id]){
    if(selected[upstream])continue;
-
    selected[upstream]=1;
-
    const dx=((upstream%size)-(id%size))*cellX;
    const dy=(Math.floor(upstream/size)-Math.floor(id/size))*cellY;
-
    distance[upstream]=distance[id]+Math.hypot(dx,dy);
    queue.push(upstream);
   }
  }
+ if(queue.length<2)throw new Error("No meaningful upstream catchment found. Try another outlet.");
 
- const cells=queue.length;
- if(cells<2){
-  throw new Error("No meaningful upstream catchment found. Try selecting a point on a drainage path.");
- }
-
- let min=Infinity,max=-Infinity,sum=0;
- let slopeSum=0,slopeCount=0,longest=0;
+ let min=Infinity,max=-Infinity,sum=0,slopeSum=0,slopeCount=0,longest=0;
  const sampleElev=[];
-
+ let edgeCells=0;
  for(const id of queue){
-  const z=elevation[id];
-  min=Math.min(min,z);
-  max=Math.max(max,z);
-  sum+=z;
+  const x=id%size,y=Math.floor(id/size),z=elevation[id];
+  min=Math.min(min,z);max=Math.max(max,z);sum+=z;
   longest=Math.max(longest,distance[id]);
-
+  if(x<=1||x>=size-2||y<=1||y>=size-2)edgeCells++;
   const down=downstream[id];
   if(down>=0){
-   const dx=((down%size)-(id%size))*cellX;
-   const dy=(Math.floor(down/size)-Math.floor(id/size))*cellY;
+   const dx=((down%size)-x)*cellX;
+   const dy=(Math.floor(down/size)-y)*cellY;
    const slope=(z-elevation[down])/Math.hypot(dx,dy);
-
-   if(Number.isFinite(slope)&&slope>=0){
-    slopeSum+=slope;
-    slopeCount++;
-   }
+   if(Number.isFinite(slope)&&slope>=0){slopeSum+=slope;slopeCount++;}
   }
-  if(sampleElev.length<500)sampleElev.push(z);
+  if(sampleElev.length<1000)sampleElev.push(z);
  }
-
- const area=cells*cellX*cellY/1e6;
+ const area=queue.length*cellX*cellY/1e6;
  const meanSlope=slopeCount?slopeSum/slopeCount*100:0;
- const meanElev=sum/cells;
- const outletElev=elevation[outletId];
+ const meanElev=sum/queue.length,outletElev=elevation[outletId];
 
- // Raster display of selected catchment cells.
- const canvas=document.createElement("canvas");
- canvas.width=size;
- canvas.height=size;
-
- const ctx=canvas.getContext("2d");
- const image=ctx.createImageData(size,size);
-
+ const canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+ const ctx=canvas.getContext("2d"),image=ctx.createImageData(size,size);
  for(const id of queue){
   const k=id*4;
-  image.data[k]=22;
-  image.data[k+1]=163;
-  image.data[k+2]=74;
-  image.data[k+3]=150;
+  image.data[k]=22;image.data[k+1]=163;image.data[k+2]=74;image.data[k+3]=150;
  }
  ctx.putImageData(image,0,0);
 
@@ -876,101 +669,60 @@ function runD8(grid){
   [pixelToLat(grid.y0,grid.z),pixelToLon(grid.x0+size,grid.z)]
  ];
 
- // Export catchment as one MultiPolygon.
- // Cell boundaries are grid approximations, not a smoothed watershed boundary.
+ // Cell polygons are exported as an unsmoothed MultiPolygon.
+ // Export may be large for very large catchments.
  const polygons=[];
-
  for(const id of queue){
-  const x=id%size;
-  const y=Math.floor(id/size);
-
-  const west=pixelToLon(grid.x0+x,grid.z);
-  const east=pixelToLon(grid.x0+x+1,grid.z);
-  const north=pixelToLat(grid.y0+y,grid.z);
-  const south=pixelToLat(grid.y0+y+1,grid.z);
-
-  polygons.push([[
-   [west,south],[east,south],[east,north],
-   [west,north],[west,south]
-  ]]);
+  const x=id%size,y=Math.floor(id/size);
+  const west=pixelToLon(grid.x0+x,grid.z),east=pixelToLon(grid.x0+x+1,grid.z);
+  const north=pixelToLat(grid.y0+y,grid.z),south=pixelToLat(grid.y0+y+1,grid.z);
+  polygons.push([[[west,south],[east,south],[east,north],[west,north],[west,south]]]);
  }
-
- const geo={
-  type:"FeatureCollection",
-  features:[{
-   type:"Feature",
-   properties:{
-    model:"SILKYSINGZ GEOAI D8 preliminary catchment",
-    area_km2:area,
-    cells:cells,
-    longest_flow_path_m:longest,
-    mean_slope_percent:meanSlope,
-    outlet_elevation_m:outletElev
-   },
-   geometry:{type:"MultiPolygon",coordinates:polygons}
-  }]
- };
+ const geo={type:"FeatureCollection",features:[{
+  type:"Feature",
+  properties:{
+   model:"SILKYSINGZ GEOAI D8 preliminary catchment",
+   area_km2:area,cells:queue.length,
+   longest_flow_path_m:longest,mean_slope_percent:meanSlope,
+   outlet_elevation_m:outletElev,grid_edge_cells:edgeCells
+  },
+  geometry:{type:"MultiPolygon",coordinates:polygons}
+ }]};
 
  return {
-  cells,area,longest,min,max,meanElev,meanSlope,outletElev,
-  selected,downstream,reverse,grid,queue,
-  imageURL:canvas.toDataURL("image/png"),
-  bounds,geo,sampleElev
+  cells:queue.length,area,longest,min,max,meanElev,meanSlope,outletElev,
+  edgeCells,edgeWarning:edgeCells>0,selected,downstream,reverse,grid,queue,
+  imageURL:canvas.toDataURL("image/png"),bounds,geo,sampleElev
  };
 }
 
-/* ============================================================
-   MAP DISPLAY AND CATCHMENT RESULTS
-   ============================================================ */
-
+/* Map and results */
 function clearCatchment(){
  if(catchmentLayer)map.removeLayer(catchmentLayer);
- catchmentLayer=null;
- catchmentGeoJSON=null;
- lastModel=null;
-
- [
-  "kArea","kCells","kLength","kSlope","kElev","kOutlet",
-  "kRational","kVolume","kExcess","kStorage"
- ].forEach(id=>setKpi(id,"—"));
-
+ catchmentLayer=null;catchmentGeoJSON=null;lastModel=null;
+ ["kArea","kCells","kLength","kSlope","kElev","kOutlet","kRational","kVolume","kExcess","kStorage"].forEach(id=>setKpi(id,"—"));
  $("reportText").textContent="No catchment delineated yet.";
+ $("edgeWarning").textContent="Grid boundary diagnostics will appear after delineation.";
 }
 $("clearCatchment").onclick=clearCatchment;
 
 async function delineate(){
  const p=outlet();
-
- if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||
-    Math.abs(p.lat)>90||Math.abs(p.lon)>180){
-  alert("Enter valid outlet coordinates.");
-  return;
+ if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180){
+  alert("Enter valid outlet coordinates.");return;
  }
-
  $("delineate").disabled=true;
  status("Downloading DEM and processing");
-
- log("Outlet: "+p.lat.toFixed(5)+", "+p.lon.toFixed(5));
-
  try{
   const radius=Number($("gridRadius").value);
-
-  log("Downloading Terrarium DEM tiles...");
+  log("Outlet: "+p.lat.toFixed(5)+", "+p.lon.toFixed(5));
+  log("Downloading DEM for "+(radius*2+1)+" × "+(radius*2+1)+" grid...");
   const grid=await sampleDEM(p.lat,p.lon,radius);
-
-  log("DEM grid: "+grid.size+" × "+grid.size);
-  log("Computing D8 flow direction and upstream cells...");
-
+  log("DEM grid downloaded. Computing D8 flow directions...");
   const result=runD8(grid);
-  lastModel=result;
-  catchmentGeoJSON=result.geo;
-
+  lastModel=result;catchmentGeoJSON=result.geo;
   if(catchmentLayer)map.removeLayer(catchmentLayer);
-
-  catchmentLayer=L.imageOverlay(
-   result.imageURL,result.bounds,{opacity:.9}
-  ).addTo(map);
-
+  catchmentLayer=L.imageOverlay(result.imageURL,result.bounds,{opacity:.9}).addTo(map);
   map.fitBounds(result.bounds);
   setOutlet(p.lat,p.lon);
 
@@ -981,28 +733,27 @@ async function delineate(){
   setKpi("kElev",fmt(result.min,1)+" – "+fmt(result.max,1));
   setKpi("kOutlet",fmt(result.outletElev,2));
 
+  $("edgeWarning").textContent=result.edgeWarning
+   ?"WARNING: "+result.edgeCells+" contributing cells are within one cell of the analysis-grid boundary. The catchment may be truncated. Increase the grid radius and rerun."
+   :"No contributing cells were detected at the immediate grid edge. This does not prove that the catchment is complete.";
+
   const sorted=result.sampleElev.slice().sort((a,b)=>a-b);
   drawElevation(sorted);
-
   calculateRunoff(false);
   updateReport();
 
-  $("mapHint").textContent=
-   "D8 terrain screening completed. Inspect the catchment extent and grid boundary.";
+  $("mapHint").textContent=result.edgeWarning
+   ?"Potential grid-edge truncation detected. Increase the grid radius."
+   :"D8 screening complete. Check the analysis extent and limitations.";
 
-  log("Catchment cells: "+result.cells);
-  log("Catchment area: "+fmt(result.area,4)+" km²");
-  status("Catchment delineated",true);
-
+  log("Contributing cells: "+result.cells);
+  log("Drainage area: "+fmt(result.area,4)+" km²");
+  log("Grid-edge contributing cells: "+result.edgeCells);
+  status(result.edgeWarning?"Catchment may be truncated":"Catchment delineated",!result.edgeWarning);
  }catch(error){
-  console.error(error);
-  log("ERROR: "+error.message);
-  status("Delineation failed");
-  alert("Delineation failed:\n"+error.message+
-   "\n\nTry another outlet or check DEM tile access.");
- }finally{
-  $("delineate").disabled=false;
- }
+  console.error(error);log("ERROR: "+error.message);status("Delineation failed");
+  alert("Delineation failed:\n"+error.message+"\n\nTry a different outlet or a smaller grid and check DEM tile access.");
+ }finally{$("delineate").disabled=false;}
 }
 $("delineate").onclick=delineate;
 
@@ -1017,163 +768,84 @@ $("toggleDrainage").onclick=()=>{
  else drainageLayer.addTo(map);
 };
 
-/* ============================================================
-   RUNOFF METHODS
-   ============================================================ */
-
+/* Runoff calculations */
 function calculateRunoff(showMessage=true){
- if(!lastModel){
-  if(showMessage)alert("Delineate a catchment first.");
-  return;
- }
-
- const A=lastModel.area;
- const C=Number($("runoffC").value);
- const I=Number($("intensity").value);
- const P=Number($("rainfall").value);
+ if(!lastModel){if(showMessage)alert("Delineate a catchment first.");return;}
+ const A=lastModel.area,C=Number($("runoffC").value);
+ const I=Number($("intensity").value),P=Number($("rainfall").value);
  const CN=Number($("curveNumber").value);
-
- if(!Number.isFinite(C)||C<0||C>1||
-    !Number.isFinite(I)||I<0||
-    !Number.isFinite(P)||P<0||
-    !Number.isFinite(CN)||CN<=0||CN>100){
-  alert("Check the runoff coefficient, rainfall, intensity and Curve Number.");
-  return;
+ if(!Number.isFinite(C)||C<0||C>1||!Number.isFinite(I)||I<0||
+ !Number.isFinite(P)||P<0||!Number.isFinite(CN)||CN<=0||CN>100){
+  alert("Check the runoff coefficient, rainfall, intensity and Curve Number.");return;
  }
-
- // Rational Method:
- // Q (m3/s) = 0.00278 x C x I(mm/hr) x A(km2)
  const q=0.00278*C*I*A;
-
- // SCS Curve Number event runoff
- const S=25400/CN-254;
- const Ia=0.2*S;
+ const S=25400/CN-254,Ia=0.2*S;
  const Qdepth=P>Ia?Math.pow(P-Ia,2)/(P+0.8*S):0;
-
- // 1 mm over 1 km2 = 1,000 m3
  const volume=Qdepth*A*1000;
-
  setKpi("kRational",fmt(q,3));
  setKpi("kVolume",fmt(volume,0));
  setKpi("kExcess",fmt(Qdepth,2));
  setKpi("kStorage",fmt(S,2));
-
- lastModel.runoff={
-  A,C,I,P,CN,S,Ia,Qdepth,volume,q
- };
-
+ lastModel.runoff={A,C,I,P,CN,S,Ia,Qdepth,volume,q};
  drawRainfall(P,Number($("duration").value));
  updateReport();
-
  if(showMessage)log("Runoff estimates recalculated.");
 }
 $("calculateRunoff").onclick=()=>calculateRunoff(true);
 
-/* ============================================================
-   CHARTS
-   ============================================================ */
-
+/* Charts */
 function drawElevation(values){
  if(elevationChart)elevationChart.destroy();
-
- const sample=values.filter((v,i)=>
-  i%Math.max(1,Math.floor(values.length/50))===0
- );
-
+ const sample=values.filter((v,i)=>i%Math.max(1,Math.floor(values.length/50))===0);
  elevationChart=new Chart($("elevationChart"),{
   type:"line",
-  data:{
-   labels:sample.map((_,i)=>i+1),
-   datasets:[{
-    label:"Sample elevation (m)",
-    data:sample,
-    borderColor:"#2563eb",
-    backgroundColor:"#2563eb22",
-    fill:true,
-    tension:.2,
-    pointRadius:1
-   }]
-  },
-  options:{
-   responsive:true,
-   maintainAspectRatio:false,
-   plugins:{legend:{display:false}},
-   scales:{
-    x:{title:{display:true,text:"Sorted sample index"}},
-    y:{title:{display:true,text:"Elevation (m)"}}
-   }
-  }
+  data:{labels:sample.map((_,i)=>i+1),datasets:[{
+   label:"Sample elevation (m)",data:sample,borderColor:"#2563eb",
+   backgroundColor:"#2563eb22",fill:true,tension:.2,pointRadius:1
+  }]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+   scales:{x:{title:{display:true,text:"Sorted sample index"}},
+   y:{title:{display:true,text:"Elevation (m)"}}}}
  });
 }
 function drawRainfall(P,duration){
- const labels=Array.from(
-  {length:duration},(_,i)=>"Hour "+(i+1)
- );
-
- // Uniform temporal distribution is illustrative only.
+ const labels=Array.from({length:duration},(_,i)=>"Hour "+(i+1));
  const values=labels.map(()=>P/duration);
-
  if(rainChart)rainChart.destroy();
-
  rainChart=new Chart($("rainChart"),{
   type:"bar",
-  data:{
-   labels,
-   datasets:[{
-    label:"Uniform rainfall (mm/hr)",
-    data:values,
-    backgroundColor:"#0c1c8c"
-   }]
-  },
-  options:{
-   responsive:true,
-   maintainAspectRatio:false,
-   plugins:{legend:{display:false}},
-   scales:{
-    y:{
-     beginAtZero:true,
-     title:{display:true,text:"Rainfall (mm/hr)"}
-    }
-   }
-  }
+  data:{labels,datasets:[{label:"Uniform rainfall (mm/hr)",data:values,backgroundColor:"#0c1c8c"}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+   scales:{y:{beginAtZero:true,title:{display:true,text:"Rainfall (mm/hr)"}}}}
  });
 }
 
-/* ============================================================
-   REPORT GENERATION
-   ============================================================ */
-
+/* Report */
 function updateReport(){
  if(!lastModel)return;
-
- const r=lastModel;
- const ro=r.runoff;
- const p=outlet();
-
+ const r=lastModel,ro=r.runoff,p=outlet();
  const admin=[
   "LGA: "+($("lga").value||"Not selected"),
   "District: "+($("district").value||"Not selected"),
   "Ward: "+($("ward").value||"Not selected"),
   "EA: "+($("ea").value||"Not selected")
  ].join("\n");
-
  const runoff=ro?`
 Rainfall depth: ${ro.P} mm
 Storm duration: ${$("duration").value} hours
-Selected return period label: ${$("returnPeriod").value} (not independently verified)
+Return period label: ${$("returnPeriod").value} (not independently verified)
 Runoff coefficient: ${ro.C}
 Rainfall intensity: ${ro.I} mm/hr
 Curve Number: ${ro.CN}
-Potential retention parameter S: ${fmt(ro.S,2)} mm
+Potential retention S: ${fmt(ro.S,2)} mm
 Initial abstraction Ia: ${fmt(ro.Ia,2)} mm
 SCS runoff depth: ${fmt(ro.Qdepth,3)} mm
 SCS runoff volume: ${fmt(ro.volume,2)} m3
 Rational peak flow estimate: ${fmt(ro.q,4)} m3/s
 `:"Runoff calculations not completed.";
-
- const text=`
+ const report=`
 SILKYSINGZ GEOAI
-GAMBIA URBAN CATCHMENT HYDROLOGY MODEL 1.0
+GAMBIA URBAN CATCHMENT HYDROLOGY MODEL 1.1
 
 PRELIMINARY CATCHMENT ASSESSMENT
 Generated: ${new Date().toLocaleString()}
@@ -1194,6 +866,8 @@ Minimum sampled elevation: ${fmt(r.min,2)} m
 Maximum sampled elevation: ${fmt(r.max,2)} m
 Mean sampled elevation: ${fmt(r.meanElev,2)} m
 Outlet cell elevation: ${fmt(r.outletElev,2)} m
+Grid-edge contributing cells: ${r.edgeCells}
+Potential truncation warning: ${r.edgeWarning?"YES":"Not detected"}
 
 PRELIMINARY RUNOFF ESTIMATES
 ${runoff}
@@ -1201,12 +875,14 @@ ${runoff}
 MODEL METHOD
 DEM source: AWS Terrain-RGB / Terrarium tiles.
 Flow direction: D8 steepest downslope neighbour.
-Catchment: upstream traversal of the derived flow graph.
-Grid resolution: zoom ${DEM_ZOOM} web-map pixel grid.
+Catchment: reverse traversal of derived flow graph.
+Grid resolution: zoom ${DEM_ZOOM} Web Mercator pixel grid.
+Analysis grid: ${r.grid.size} × ${r.grid.size} cells.
 
 SCIENTIFIC LIMITATIONS
 This is a preliminary DEM-based terrain screening result.
-The catchment is limited by the analysis grid and may be truncated.
+The catchment may be limited by the analysis grid and may be truncated.
+Grid-edge checks are diagnostic and cannot prove catchment completeness.
 The current D8 method does not perform depression breaching,
 sink filling, flat resolution, stream burning or hydrological conditioning.
 Flat surfaces and artificial drainage infrastructure may be misrepresented.
@@ -1223,181 +899,93 @@ Prepared by: Ansu Singhateh
 GIS Analyst | GIS / Cartography Unit | Gambia Bureau of Statistics
 SILKYSINGZ GEOAI • Research and educational use
 `;
-
- $("reportText").textContent=text.trim();
+ $("reportText").textContent=report.trim();
 }
 $("printReport").onclick=()=>{
  if(!lastModel){alert("Generate a catchment first.");return;}
- updateReport();
- window.print();
+ updateReport();window.print();
 };
 $("exportReport").onclick=()=>{
  if(!lastModel){alert("Generate a catchment first.");return;}
- updateReport();
- downloadFile(
-  "Gambia_Catchment_Assessment.txt",
-  $("reportText").textContent,
-  "text/plain"
- );
+ updateReport();downloadFile("Gambia_Catchment_Assessment.txt",$("reportText").textContent,"text/plain");
 };
 $("exportCatchment").onclick=()=>{
- if(!catchmentGeoJSON){
-  alert("Delineate a catchment first.");
-  return;
- }
- downloadFile(
-  "Gambia_D8_Catchment.geojson",
-  JSON.stringify(catchmentGeoJSON),
-  "application/geo+json"
- );
+ if(!catchmentGeoJSON){alert("Delineate a catchment first.");return;}
+ downloadFile("Gambia_D8_Catchment.geojson",JSON.stringify(catchmentGeoJSON),"application/geo+json");
 };
 function downloadFile(name,content,type){
  const url=URL.createObjectURL(new Blob([content],{type}));
- const a=document.createElement("a");
- a.href=url;
- a.download=name;
- document.body.appendChild(a);
- a.click();
- a.remove();
+ const a=document.createElement("a");a.href=url;a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-/* ============================================================
-   GEOJSON UPLOADS
-   ============================================================ */
-
+/* GeoJSON uploads */
 async function loadGeoJSONFile(file,kind){
  if(!file)return;
-
  try{
   const data=JSON.parse(await file.text());
-
-  if(!data.features||!Array.isArray(data.features)){
-   throw new Error("Expected a GeoJSON FeatureCollection.");
-  }
-
+  if(!data.features||!Array.isArray(data.features))throw new Error("Expected a GeoJSON FeatureCollection.");
   let layer;
-
   if(kind==="flood"){
    if(floodLayer)map.removeLayer(floodLayer);
-   floodLayer=L.geoJSON(data,{
-    style:{
-     color:"#dc2626",weight:2,
-     fillColor:"#ef4444",fillOpacity:.35
-    }
-   });
+   floodLayer=L.geoJSON(data,{style:{color:"#dc2626",weight:2,fillColor:"#ef4444",fillOpacity:.35}});
    layer=floodLayer;
-
   }else if(kind==="drain"){
    if(drainageLayer)map.removeLayer(drainageLayer);
-   drainageLayer=L.geoJSON(data,{
-    style:{color:"#0284c7",weight:2}
-   });
+   drainageLayer=L.geoJSON(data,{style:{color:"#0284c7",weight:2}});
    layer=drainageLayer;
-
   }else{
    if(buildingLayer)map.removeLayer(buildingLayer);
-   buildingLayer=L.geoJSON(data,{
-    style:{
-     color:"#7c3aed",weight:1,
-     fillColor:"#a78bfa",fillOpacity:.35
-    }
-   });
+   buildingLayer=L.geoJSON(data,{style:{color:"#7c3aed",weight:1,fillColor:"#a78bfa",fillOpacity:.35}});
    layer=buildingLayer;
   }
-
-  layer.addTo(map);
-  log("Loaded "+kind+" GeoJSON: "+data.features.length+" features.");
-
- }catch(error){
-  alert("GeoJSON upload error: "+error.message);
- }
+  layer.addTo(map);log("Loaded "+kind+" GeoJSON: "+data.features.length+" features.");
+ }catch(error){alert("GeoJSON upload error: "+error.message);}
 }
 $("floodFile").onchange=e=>loadGeoJSONFile(e.target.files[0],"flood");
 $("drainFile").onchange=e=>loadGeoJSONFile(e.target.files[0],"drain");
 $("buildingFile").onchange=e=>loadGeoJSONFile(e.target.files[0],"building");
 
-/* ============================================================
-   OPENSTREETMAP WATERWAYS
-   ============================================================ */
-
+/* OSM drainage */
 $("loadOSM").onclick=async()=>{
- const p=outlet();
- const radius=5000;
-
- const query=`[out:json][timeout:25];
- (
-  way(around:${radius},${p.lat},${p.lon})[waterway];
-  way(around:${radius},${p.lat},${p.lon})[water=canal];
- );
- out geom;`;
-
+ const p=outlet(),radius=5000;
+ const query=`[out:json][timeout:25];(way(around:${radius},${p.lat},${p.lon})[waterway];way(around:${radius},${p.lat},${p.lon})[water=canal];);out geom;`;
  $("loadOSM").disabled=true;
-
  try{
   log("Requesting OSM waterways within 5 km of outlet...");
-
-  const response=await fetch(
-   "https://overpass-api.de/api/interpreter",
-   {
-    method:"POST",
-    body:query,
-    headers:{"Content-Type":"text/plain"}
-   }
-  );
-
+  const response=await fetch("https://overpass-api.de/api/interpreter",{
+   method:"POST",body:query,headers:{"Content-Type":"text/plain"}
+  });
   if(!response.ok)throw new Error("Overpass HTTP "+response.status);
-
-  const data=await response.json();
-  const features=[];
-
+  const data=await response.json(),features=[];
   for(const el of data.elements||[]){
    if(el.type!=="way"||!el.geometry)continue;
-
    features.push({
-    type:"Feature",
-    properties:el.tags||{},
-    geometry:{
-     type:"LineString",
-     coordinates:el.geometry.map(pt=>[pt.lon,pt.lat])
-    }
+    type:"Feature",properties:el.tags||{},
+    geometry:{type:"LineString",coordinates:el.geometry.map(pt=>[pt.lon,pt.lat])}
    });
   }
-
   if(drainageLayer)map.removeLayer(drainageLayer);
-
-  drainageLayer=L.geoJSON({
-   type:"FeatureCollection",features
-  },{
-   style:{color:"#0284c7",weight:2}
-  }).addTo(map);
-
+  drainageLayer=L.geoJSON({type:"FeatureCollection",features},{style:{color:"#0284c7",weight:2}}).addTo(map);
   log("OSM waterway features loaded: "+features.length);
   status("OSM drainage loaded",true);
-
  }catch(error){
   log("OSM request failed: "+error.message);
-  alert("Could not retrieve OSM waterways. Try again later or upload a local drainage GeoJSON.");
- }finally{
-  $("loadOSM").disabled=false;
- }
+  alert("Could not retrieve OSM waterways. Try again or upload a local drainage GeoJSON.");
+ }finally{$("loadOSM").disabled=false;}
 };
 
-/* ============================================================
-   STARTUP
-   ============================================================ */
-
+/* Startup */
 setOutlet(13.4549,-16.5790);
 drawRainfall(75,6);
 initialiseEA();
-
 status("Ready – select an outlet",true);
 log("Application initialised.");
 log("EA source: URBAN-CATCHMENT-HYDROLOGY-MODEL repository.");
 log("DEM source: AWS Terrain-RGB / Terrarium.");
 log("D8 processing is performed locally in the browser.");
 log("Use verified Gambia rainfall and soil parameters for design work.");
-
 </script>
 </body>
 </html>
